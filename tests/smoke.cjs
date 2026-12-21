@@ -1,0 +1,47 @@
+const { chromium }=require('playwright');
+const assert=require('node:assert/strict');
+const { pathToFileURL }=require('node:url');
+const path=require('node:path');
+(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
+ try{
+  const p=await b.newPage({viewport:{width:390,height:844},acceptDownloads:true});
+  const errors=[];p.on('pageerror',e=>errors.push(e.message));
+  p.on('dialog',d=>d.accept());
+  await p.goto(pathToFileURL(path.join(__dirname,'../index.html')).href);
+  assert.equal(await p.locator('#stats').textContent(),'0 enquiries · 0 follow-ups due');
+  await p.locator('#leadName').fill('Demo contact <script>');
+  await p.locator('#phone').fill('000-555-0100');
+  await p.locator('#date').fill('2020-01-01');
+  await p.locator('#notes').fill('Synthetic private note');
+  await p.locator('#save').click();
+  assert.match(await p.locator('#stats').textContent(),/1 enquiries · 1 follow-ups due/);
+  await p.reload();
+  assert.equal(await p.locator('li strong').textContent(),'Demo contact <script>');
+  await p.locator('li select').selectOption('Interested');
+  await p.locator('#filter').selectOption('Interested');
+  assert.equal(await p.locator('li strong').count(),1);
+  await p.getByRole('button',{name:'AI draft prompt'}).click();
+  let prompt=await p.locator('#prompt').inputValue();
+  assert.match(prompt,/Malayalam.+Interested.+Overdue/);
+  assert.doesNotMatch(prompt,/000-555|Demo contact|Synthetic private/);
+  await p.locator('#language').selectOption('English');
+  assert.match(await p.locator('#prompt').inputValue(),/in English/);
+  await p.locator('#closeDraft').click();
+  const pending=p.waitForEvent('download');
+  await p.locator('#export').click();
+  const download=await pending;
+  const file=await download.path();
+  await p.getByRole('button',{name:'Delete',exact:true}).click();
+  assert.equal(await p.locator('li strong').count(),0);
+  await p.locator('#file').setInputFiles(file);
+  await p.getByText('Backup restored.').waitFor();
+  assert.equal(await p.locator('li strong').count(),1);
+  await p.locator('#file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{"version":1,"leads":[{}]}')});
+  await p.getByText('Invalid enquiry in backup. No changes were saved.').waitFor();
+  assert.equal(await p.locator('li strong').count(),1);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  assert.deepEqual(errors,[]);
+  console.log('PASS: local startup, save, reload, stage, filter, private prompt, export/import, invalid backup, mobile layout.');
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
