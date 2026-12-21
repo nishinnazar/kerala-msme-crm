@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kerala MSME CRM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f5f3;color:#132c28;font:16px system-ui,sans-serif}header{background:#103e36;color:#fff;padding:36px max(20px,calc((100% - 1120px)/2))}header p{margin:0;color:#c9e7de}h1{margin:7px 0 10px;letter-spacing:-.04em}main{max-width:1160px;margin:auto;padding:22px 20px}.grid{display:grid;grid-template-columns:310px 1fr;gap:18px}.box,li{background:#fff;border:1px solid #d7e6df;border-radius:15px;padding:16px}h2{margin:0 0 14px;font-size:19px}label{display:block;font-size:14px;margin:9px 0}input,textarea,button,select{font:inherit;border-radius:8px;border:1px solid #a7c1b7;padding:8px;color:inherit}input:not([type=file]),textarea,form select{display:block;width:100%;margin-top:4px}textarea{resize:vertical}button{background:#fff;cursor:pointer}button.primary{background:#146753;color:white;border-color:#146753}button:hover{border-color:#146753}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #58b99e}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.muted{font-size:14px;color:#466159}.summary{font-size:17px;margin-bottom:18px}.summary strong{font-size:24px}.split{justify-content:space-between}.board ul{padding:0;list-style:none}li{margin:9px 0;overflow-wrap:anywhere}.tag{display:inline-block;padding:3px 9px;border-radius:99px;background:#e1f1e9;font-size:13px}#msg{min-height:24px}dialog{border:1px solid #a7c1b7;border-radius:14px;width:min(92vw,520px)}dialog::backdrop{background:#1239}@media(max-width:760px){.grid{grid-template-columns:1fr}} 
+</style>
+<header><p>LOCAL-FIRST · PROTOTYPE</p><h1>Kerala MSME CRM</h1><p>ഒരു എൻക്വയറിയും മറക്കരുത് · Track enquiries and follow-ups</p></header>
+<main><div id="stats" class="summary" aria-live="polite"></div><div class="grid">
+<section class="box"><h2 id="formTitle">Add enquiry</h2><form id="leadForm">
+<label>Business or contact name<input id="leadName" required maxlength="120"></label>
+<label>Phone (optional)<input id="phone" type="tel" maxlength="40"></label>
+<label>Stage<select id="stage"></select></label>
+<label>Next follow-up<input id="date" type="date"></label>
+<label>Notes<textarea id="notes" maxlength="1000" rows="3"></textarea></label>
+<div class="row"><button class="primary" id="save">Save enquiry</button><button type="button" id="cancel" hidden>Cancel edit</button></div>
+</form><p class="muted">Data stays in this browser. Save regular backups.</p></section>
+<section class="box board"><div class="row split"><h2>Pipeline</h2><select id="filter" aria-label="Filter by stage"><option value="">All stages</option></select></div>
+<label>Search leads<input id="search" type="search"></label><div class="row"><button id="demo">Load fictional demo</button><button id="export">Export backup</button><button id="restore">Import backup</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+<p id="msg" class="muted" role="status"></p><ul id="leads"></ul>
+</section></div></main>
+<dialog id="draft"><h2>AI follow-up prompt</h2><p class="muted">Nothing is sent. Copy to an AI assistant and review its reply before using it.</p><label>Language<select id="language"><option>Malayalam</option><option>English</option></select></label><label>Prompt<textarea id="prompt" rows="6"></textarea></label><div class="row"><button id="copy">Copy prompt</button><button id="closeDraft">Close</button></div><p id="draftStatus" role="status"></p></dialog>
+<script src="app.js"></script></html>
